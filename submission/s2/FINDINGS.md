@@ -49,12 +49,12 @@ Số đo từ `results/s2/scale_w1_processes.json`:
 
 ## 4. Policy A (cpu) và B (queue)
 
-Số từ `results/s2/autoscale_cpu_sim.json` và `autoscale_queue_sim.json`, cùng seed và T_cold = 20 s (fixture, chưa có results/s1.json; cập nhật sau S1):
+Số từ `results/s2/autoscale_cpu_sim.json` và `autoscale_queue_sim.json`, cùng seed 1325 và T_cold = 0.3 s (từ `results/s1.json`, số đo S1 thật):
 
 | | p95 wait (s) | worker-seconds | late task-seconds | cost |
 |---|---|---|---|---|
 | cpu | 222.0 | 308 | 270453 | 54398.6 |
-| queue | 9.0 | 1230 | 2792 | 1788.4 |
+| queue | 1.0 | 760 | 0 | 760.0 |
 
 - Vì sao policy cpu phản ứng như vậy với tải IO-bound: worker IO-bound khi bận 100% chỉ dùng khoảng 15% CPU (CPU_PER_BUSY trong sim.py), trong khi mục tiêu của policy CPU là 60%. Vì vậy CPU không đạt ngưỡng để scale up: scale_changes = 0, policy giữ 1 worker. Hệ quả là backlog tăng và p95 wait lên 222 s, late task-seconds lên 270453.
 - Ý tưởng của policy_queue và cách xử lý worker đang starting: policy scale theo backlog = waiting + running, chia cho khả năng xử lý của một worker để ước lượng số worker cần thiết; đồng thời sử dụng tốc độ đến để dự báo tải. Khi tính capacity, policy tính ready + starting một lần, để worker đang khởi động được tính vào capacity dự kiến thay vì liên tục scale thêm chỉ vì worker đó chưa ready. Scale-out bám theo backlog/capacity thay vì CPU.

@@ -1,12 +1,12 @@
 {
   "seed": 1325,
-  "cold_s": 20.0,
-  "p95_wait_s": 9,
-  "slo_violation_rate": 0.3303462321792261,
-  "worker_seconds": 1230.0,
-  "late_task_seconds": 2792.0,
-  "cost": 1788.4,
-  "scale_changes": 4,
+  "cold_s": 0.29555397599961,
+  "p95_wait_s": 1,
+  "slo_violation_rate": 0.0,
+  "worker_seconds": 760.0,
+  "late_task_seconds": 0.0,
+  "cost": 760.0,
+  "scale_changes": 6,
   "served": 2455,
   "timeline": [
     {
@@ -60,282 +60,282 @@
     {
       "t": 6,
       "arrivals": 16,
-      "waiting": 18,
-      "ready": 1,
-      "starting": 2,
+      "waiting": 2,
+      "ready": 3,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 7,
       "arrivals": 14,
-      "waiting": 24,
-      "ready": 1,
-      "starting": 2,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.1
     },
     {
       "t": 8,
       "arrivals": 10,
-      "waiting": 26,
-      "ready": 1,
-      "starting": 2,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.062
     },
     {
       "t": 9,
       "arrivals": 13,
-      "waiting": 31,
-      "ready": 1,
-      "starting": 2,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.081
     },
     {
       "t": 10,
       "arrivals": 14,
-      "waiting": 37,
-      "ready": 1,
-      "starting": 5,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.088
     },
     {
       "t": 11,
       "arrivals": 10,
-      "waiting": 39,
-      "ready": 1,
-      "starting": 5,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.062
     },
     {
       "t": 12,
       "arrivals": 20,
-      "waiting": 51,
-      "ready": 1,
-      "starting": 5,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.125
     },
     {
       "t": 13,
       "arrivals": 16,
-      "waiting": 59,
-      "ready": 1,
-      "starting": 5,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.1
     },
     {
       "t": 14,
       "arrivals": 21,
-      "waiting": 72,
-      "ready": 1,
-      "starting": 5,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.131
     },
     {
       "t": 15,
       "arrivals": 17,
-      "waiting": 81,
-      "ready": 1,
-      "starting": 11,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.106
     },
     {
       "t": 16,
       "arrivals": 23,
-      "waiting": 96,
-      "ready": 1,
-      "starting": 11,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.144
     },
     {
       "t": 17,
       "arrivals": 18,
-      "waiting": 106,
-      "ready": 1,
-      "starting": 11,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.112
     },
     {
       "t": 18,
       "arrivals": 24,
-      "waiting": 122,
-      "ready": 1,
-      "starting": 11,
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 19,
       "arrivals": 22,
-      "waiting": 136,
-      "ready": 1,
-      "starting": 11,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.137
     },
     {
       "t": 20,
       "arrivals": 23,
-      "waiting": 151,
-      "ready": 1,
-      "starting": 15,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.144
     },
     {
       "t": 21,
       "arrivals": 25,
-      "waiting": 168,
-      "ready": 1,
-      "starting": 15,
+      "waiting": 1,
+      "ready": 3,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 22,
       "arrivals": 18,
-      "waiting": 178,
-      "ready": 1,
-      "starting": 15,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.119
     },
     {
       "t": 23,
       "arrivals": 21,
-      "waiting": 191,
-      "ready": 1,
-      "starting": 15,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 3,
+      "starting": 0,
+      "cpu": 0.131
     },
     {
       "t": 24,
       "arrivals": 27,
-      "waiting": 210,
-      "ready": 1,
-      "starting": 15,
+      "waiting": 3,
+      "ready": 3,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 25,
       "arrivals": 24,
-      "waiting": 210,
+      "waiting": 3,
       "ready": 3,
-      "starting": 13,
+      "starting": 1,
       "cpu": 0.15
     },
     {
       "t": 26,
       "arrivals": 17,
-      "waiting": 203,
-      "ready": 3,
-      "starting": 13,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 4,
+      "starting": 0,
+      "cpu": 0.094
     },
     {
       "t": 27,
       "arrivals": 37,
-      "waiting": 216,
-      "ready": 3,
-      "starting": 13,
+      "waiting": 5,
+      "ready": 4,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 28,
       "arrivals": 23,
-      "waiting": 215,
-      "ready": 3,
-      "starting": 13,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 4,
+      "starting": 0,
+      "cpu": 0.131
     },
     {
       "t": 29,
       "arrivals": 26,
-      "waiting": 217,
-      "ready": 3,
-      "starting": 13,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 4,
+      "starting": 0,
+      "cpu": 0.122
     },
     {
       "t": 30,
       "arrivals": 35,
-      "waiting": 204,
-      "ready": 6,
-      "starting": 10,
+      "waiting": 3,
+      "ready": 4,
+      "starting": 1,
       "cpu": 0.15
     },
     {
       "t": 31,
       "arrivals": 61,
-      "waiting": 217,
-      "ready": 6,
-      "starting": 10,
+      "waiting": 24,
+      "ready": 5,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 32,
       "arrivals": 55,
-      "waiting": 224,
-      "ready": 6,
-      "starting": 10,
+      "waiting": 39,
+      "ready": 5,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 33,
       "arrivals": 73,
-      "waiting": 249,
-      "ready": 6,
-      "starting": 10,
+      "waiting": 72,
+      "ready": 5,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 34,
       "arrivals": 69,
-      "waiting": 270,
-      "ready": 6,
-      "starting": 10,
+      "waiting": 101,
+      "ready": 5,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 35,
       "arrivals": 59,
-      "waiting": 233,
-      "ready": 12,
-      "starting": 4,
+      "waiting": 120,
+      "ready": 5,
+      "starting": 11,
       "cpu": 0.15
     },
     {
       "t": 36,
       "arrivals": 73,
-      "waiting": 210,
-      "ready": 12,
-      "starting": 4,
+      "waiting": 65,
+      "ready": 16,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 37,
       "arrivals": 65,
-      "waiting": 179,
-      "ready": 12,
-      "starting": 4,
+      "waiting": 2,
+      "ready": 16,
+      "starting": 0,
       "cpu": 0.15
     },
     {
       "t": 38,
       "arrivals": 57,
-      "waiting": 140,
-      "ready": 12,
-      "starting": 4,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 16,
+      "starting": 0,
+      "cpu": 0.069
     },
     {
       "t": 39,
       "arrivals": 58,
-      "waiting": 102,
-      "ready": 12,
-      "starting": 4,
-      "cpu": 0.15
+      "waiting": 0,
+      "ready": 16,
+      "starting": 0,
+      "cpu": 0.068
     },
     {
       "t": 40,
       "arrivals": 68,
-      "waiting": 42,
+      "waiting": 0,
       "ready": 16,
       "starting": 0,
-      "cpu": 0.15
+      "cpu": 0.08
     },
     {
       "t": 41,
@@ -343,7 +343,7 @@
       "waiting": 0,
       "ready": 16,
       "starting": 0,
-      "cpu": 0.122
+      "cpu": 0.073
     },
     {
       "t": 42,
@@ -453,7 +453,7 @@
       "t": 55,
       "arrivals": 35,
       "waiting": 0,
-      "ready": 16,
+      "ready": 12,
       "starting": 0,
       "cpu": 0.041
     },
@@ -461,127 +461,127 @@
       "t": 56,
       "arrivals": 35,
       "waiting": 0,
-      "ready": 16,
+      "ready": 12,
       "starting": 0,
-      "cpu": 0.041
+      "cpu": 0.055
     },
     {
       "t": 57,
       "arrivals": 37,
       "waiting": 0,
-      "ready": 16,
+      "ready": 12,
       "starting": 0,
-      "cpu": 0.043
+      "cpu": 0.058
     },
     {
       "t": 58,
       "arrivals": 38,
       "waiting": 0,
-      "ready": 16,
+      "ready": 12,
       "starting": 0,
-      "cpu": 0.045
+      "cpu": 0.059
     },
     {
       "t": 59,
       "arrivals": 45,
       "waiting": 0,
-      "ready": 16,
+      "ready": 12,
       "starting": 0,
-      "cpu": 0.053
+      "cpu": 0.07
     },
     {
       "t": 60,
       "arrivals": 39,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.046
+      "cpu": 0.061
     },
     {
       "t": 61,
       "arrivals": 43,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.05
+      "cpu": 0.09
     },
     {
       "t": 62,
       "arrivals": 34,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.04
+      "cpu": 0.071
     },
     {
       "t": 63,
       "arrivals": 42,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.049
+      "cpu": 0.088
     },
     {
       "t": 64,
       "arrivals": 20,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.023
+      "cpu": 0.042
     },
     {
       "t": 65,
       "arrivals": 39,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.046
+      "cpu": 0.081
     },
     {
       "t": 66,
       "arrivals": 44,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.052
+      "cpu": 0.092
     },
     {
       "t": 67,
       "arrivals": 38,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.045
+      "cpu": 0.079
     },
     {
       "t": 68,
       "arrivals": 39,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.046
+      "cpu": 0.081
     },
     {
       "t": 69,
       "arrivals": 45,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.053
+      "cpu": 0.094
     },
     {
       "t": 70,
       "arrivals": 3,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.004
+      "cpu": 0.006
     },
     {
       "t": 71,
       "arrivals": 0,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
       "cpu": 0.0
     },
@@ -589,15 +589,15 @@
       "t": 72,
       "arrivals": 2,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.002
+      "cpu": 0.004
     },
     {
       "t": 73,
       "arrivals": 0,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
       "cpu": 0.0
     },
@@ -605,130 +605,130 @@
       "t": 74,
       "arrivals": 2,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.002
+      "cpu": 0.004
     },
     {
       "t": 75,
       "arrivals": 6,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.007
+      "cpu": 0.012
     },
     {
       "t": 76,
       "arrivals": 2,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.002
+      "cpu": 0.004
     },
     {
       "t": 77,
       "arrivals": 3,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.004
+      "cpu": 0.006
     },
     {
       "t": 78,
       "arrivals": 4,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.005
+      "cpu": 0.008
     },
     {
       "t": 79,
       "arrivals": 4,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.005
+      "cpu": 0.008
     },
     {
       "t": 80,
       "arrivals": 2,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.002
+      "cpu": 0.004
     },
     {
       "t": 81,
       "arrivals": 2,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.002
+      "cpu": 0.004
     },
     {
       "t": 82,
       "arrivals": 5,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.006
+      "cpu": 0.01
     },
     {
       "t": 83,
       "arrivals": 4,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.005
+      "cpu": 0.008
     },
     {
       "t": 84,
       "arrivals": 1,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.001
+      "cpu": 0.002
     },
     {
       "t": 85,
       "arrivals": 1,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.001
+      "cpu": 0.002
     },
     {
       "t": 86,
       "arrivals": 4,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.005
+      "cpu": 0.008
     },
     {
       "t": 87,
       "arrivals": 2,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.002
+      "cpu": 0.004
     },
     {
       "t": 88,
       "arrivals": 4,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.005
+      "cpu": 0.008
     },
     {
       "t": 89,
       "arrivals": 3,
       "waiting": 0,
-      "ready": 16,
+      "ready": 9,
       "starting": 0,
-      "cpu": 0.004
+      "cpu": 0.006
     }
   ],
-  "time": 1796117302.1968124
+  "time": 1796137775.0154216
 }
