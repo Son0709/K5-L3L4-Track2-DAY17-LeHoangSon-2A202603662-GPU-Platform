@@ -3,15 +3,20 @@
 Each worker process receives the FULL list of parcel ids and keeps only the ones where
 shard_of(shard_key(parcel), n) == its rank. Run `python run.py s2 shard` and read the report:
 every parcel must be processed exactly once, and no worker should carry most of the load.
-There are two separate problems in the code below.
 """
 from __future__ import annotations
 
+import zlib
+
 
 def shard_key(parcel_id: str) -> str:
-    # parcel ids look like "HCM-0042-0000137": depot - route - sequence
-    return parcel_id.split("-")[0]
+    # Problem 2 was the depot prefix: depots are heavily skewed (HCM alone is ~35 % of
+    # parcels), so one worker got most of the load. The full id is unique and spreads evenly.
+    return parcel_id
 
 
 def shard_of(key: str, n: int) -> int:
-    return hash(key) % n
+    # Problem 1 was built-in hash(): str hashing is salted per process (PYTHONHASHSEED), so
+    # spawned workers disagreed on who owns a key -> duplicates and missing parcels.
+    # crc32 is the same in every process and on every OS.
+    return zlib.crc32(key.encode("utf-8")) % n

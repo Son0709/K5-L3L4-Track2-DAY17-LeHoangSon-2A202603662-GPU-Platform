@@ -58,7 +58,40 @@ def policy_queue(obs: Obs, mem: dict) -> int:
       * a burst that lasts less than one cold start
       * scaling down too eagerly, then paying the cold start again
     """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    # Work in the system, in tasks. Workers that are still starting are counted in `current`
+    # exactly once (ready + starting), so we never double-order them.
+    backlog = obs.waiting + obs.running
+    per_worker_tick = obs.capacity * DECIDE_EVERY          # tasks one worker clears per decision
+    # Estimate the arrival rate from how the backlog moved since the last decision:
+    # arrivals = change in backlog + what the ready workers could clear in between.
+    last = mem.get("last")
+    rate = mem.get("rate", 0.0)
+    if last is not None:
+        dt = max(1e-6, obs.t - last[0])
+        served = min(last[1] + 0.0, obs.ready * obs.capacity * dt)
+        inst = max(0.0, (backlog - last[1] + served) / dt)
+        rate = 0.5 * rate + 0.5 * inst if rate else inst
+    mem["last"], mem["rate"] = (obs.t, backlog), rate
+
+    # Drain the backlog within one decision interval plus the steady load we see arriving.
+    need_now = math.ceil(backlog / per_worker_tick)
+    need_rate = math.ceil(rate / obs.capacity * 1.1)       # 10 % headroom for noise
+    desired = max(need_now, need_rate, MIN_WORKERS)
+
+    current = obs.ready + obs.starting
+    if desired >= current:
+        mem["low_since"] = None
+        return desired
+    # Scale down only after the lower need has persisted for ~ one cold start (a drop that
+    # is shorter than T_cold would cost a fresh cold start when load comes back), and by
+    # at most 25 % at a time.
+    since = mem.get("low_since")
+    if since is None:
+        mem["low_since"] = obs.t
+        return current
+    if obs.t - since < max(15.0, obs.cold_s):
+        return current
+    return max(desired, math.ceil(current * 0.75))
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}

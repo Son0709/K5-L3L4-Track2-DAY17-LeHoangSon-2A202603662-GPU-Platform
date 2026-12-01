@@ -1,0 +1,8 @@
+# Section 2 · write this BEFORE `python run.py s2 matrix`. The run records when this file was saved.
+# check local suggests a worker count. Choose n_workers below before you predict.
+# matrix uses this count; an explicit --n must match it. Do not edit after measuring.
+# A number and one sentence of why. Wrong predictions cost nothing; missing reasoning does.
+n_workers: 8
+w1_route_cost:   {threads: 0.9, processes: 2.8, async: 1.0, why: "Threads perform well for route cost calculations. Processes are slower due to overhead, and async is not necessary for this task."}
+w2_checksum:     {threads: 1.2, processes: 1.5, async: 1.3, why: "Threads are efficient for checksum calculations. Processes have more overhead, and async is not required for this task."}
+w3_remote_call:  {threads: 1.6, processes: 1.8, async: 1.4, why: "Threads are suitable for remote calls due to lower overhead. Processes are slightly slower, and async is not needed for this task."}
