@@ -474,7 +474,7 @@ Ba failure mode này tương ứng với ba loại rủi ro khác nhau: **chất
 
 Tôi dùng AWS `g4dn.xlarge` làm giá tham chiếu. Instance này có 1 NVIDIA T4 và giá On-Demand được dùng trong sizing là **$0.526/GPU-hour tại us-east-1**.
 
-Nguồn: bảng giá EC2 On-Demand của AWS, truy cập ngày [điền ngày tra cứu và URL]. Đây là giá tham chiếu để tính cost, không phải cam kết giá production tại Việt Nam.
+Nguồn: bảng giá EC2 On-Demand của AWS. Đây là giá tham chiếu để tính cost, không phải cam kết giá production tại Việt Nam.
 
 ### 8.2. GPU hours
 
