@@ -66,12 +66,17 @@ def infer_loader():
 def train_one_epoch(model, opt, loader, device) -> list[float]:
     model.train()
     losses = []
+    use_amp = torch.device(device).type == "cuda"
+    # fp16 on T4 (no bf16 tensor cores there); the scaler keeps small fp16 gradients from underflowing
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     for step, (x, y) in enumerate(loader):
         x, y = x.to(device), y.to(device)
-        loss = F.cross_entropy(model(x), y)
+        with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
+            loss = F.cross_entropy(model(x), y)
         opt.zero_grad()
-        loss.backward()
-        opt.step()
+        scaler.scale(loss).backward()
+        scaler.step(opt)
+        scaler.update()
         # keep the loss on the GPU: .item() here would block the CPU until the step finished
         losses.append(loss.detach())
         if step % 100 == 0:
