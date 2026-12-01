@@ -33,10 +33,10 @@ Mỗi lượt: một thay đổi, một tag, một commit. Số lấy từ `resu
 
 ## Lượt 2 (tag: ___, commit: ___)
 
-- Nút thắt mình thấy:
-- Mình đổi gì:
-- Số trước → sau:
-- Vì sao:
+- Nút thắt mình thấy: Sau khi tăng workers, data wait đã giảm mạnh từ 6.2 → 1.5 ms/step, chỉ còn khoảng 7% step, nên data loading không còn là nút thắt chính. Nút thắt hiện tại là GPU chưa được cấp việc liên tục: ProfilerStep CUDA chỉ khoảng 8.4 ms trên tổng step khoảng 20.2 ms, tức GPU chỉ bận khoảng 42% thời gian.
+- Mình đổi gì: Gỡ điểm đồng bộ CPU–GPU trong vòng lặp train để kiểm tra giả thuyết CPU đang phải chờ GPU trước khi tiếp tục xếp công việc cho step tiếp theo. Chỉ thay đổi cơ chế đồng bộ, không đồng thời đổi batch size, precision hay số workers.
+- Số trước → sau: Đây là giả thuyết nên chưa thể coi toàn bộ ~11.8 ms ngoài CUDA là thời gian đồng bộ. Mình kỳ vọng nếu điểm đồng bộ chiếm khoảng 2–4 ms/step, tổng step sẽ giảm từ khoảng 20.2 → 16.2–18.2 ms, tương đương train throughput khoảng 935.6 → 1,030–1,150 img/s. Nếu kết quả chỉ tăng rất ít, ví dụ <5%, thì giả thuyết CPU bị block bởi đồng bộ sẽ yếu đi và cần chuyển hướng sang CPU-bound kernel launch.
+- Vì sao: Profile chứng minh GPU chỉ bận khoảng 8.4 / 20.2 ≈ 42%, nhưng chưa chứng minh phần thời gian còn lại là .item() hay một lệnh đồng bộ cụ thể. CPU ProfilerStep khoảng 20.7 ms trong khi CUDA khoảng 8.4 ms cho thấy CPU có nhiều thời gian hoạt động hơn GPU, nhưng con số này có thể bao gồm cả CPU đang launch/điều phối hàng trăm kernel ngắn, không chỉ thời gian chờ GPU. Vì vậy Lượt 2 dùng việc gỡ điểm đồng bộ như một thí nghiệm kiểm chứng: nếu throughput tăng rõ và khoảng thời gian GPU idle giảm, giả thuyết đồng bộ được ủng hộ; nếu throughput gần như không đổi, nguyên nhân có khả năng nằm ở CPU-bound kernel launch thay vì CPU chờ GPU.
 
 ## Lượt 3 (tag: ___, commit: ___)
 
