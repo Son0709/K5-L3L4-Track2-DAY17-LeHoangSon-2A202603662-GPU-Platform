@@ -55,11 +55,11 @@ Mỗi lượt: một thay đổi, một tag, một commit. Số lấy từ `resu
 
 ## Lượt chọn để export
 
-- Tag tốt nhất: ___ (đã chạy `python run.py s1 export --tag ___`)
-- Tổng kết: baseline → tốt nhất, train ___×, infer ___×
-- Cold start của lượt chọn: ___ s (số này dùng cho S2 và S3)
+- Tag tốt nhất: batch32 (đã chạy `python run.py s1 export --tag batch32`; `s1.json` lấy từ lần đo thứ hai của `bench_batch32.json`)
+- Tổng kết: baseline → tốt nhất, train 667.0 → 1678.4 img/s = 2.52×, infer 1701.6 → 2036.3 img/s = 1.20×
+- Cold start của lượt chọn: 0.296 s (số này dùng cho S2 và S3). Cold gồm những phần nào, và vì sao con số này nhỏ: 0.296 s (số này dùng cho S2 và S3). Cold start của bench tính từ lúc dựng model, nạp trọng số, chạy prepare_for_inference, đến khi batch inference đầu tiên chạy xong; đồng thời có cả thời gian iter(loader) để khởi động DataLoader worker. Baseline không dùng worker nên cold start chỉ 0.184 s, còn batch32 dùng NUM_WORKERS=3 nên tăng lên 0.296 s, tức tăng khoảng 0.112 s (~61%). Tuy nhiên tổng cold start vẫn chỉ khoảng 0.3 s, vì các bước dựng model/nạp trọng số/chuẩn bị inference và batch đầu tiên đều khá nhanh; phần tăng thêm chủ yếu đến từ việc khởi động worker. Con số này vẫn rất nhỏ so với SLO 200 ms nếu SLO được áp cho latency inference của từng request, nhưng cold start là một metric riêng nên cần giữ lại để đánh giá ở S2/S3.
 
 ## Câu hỏi tự kiểm
-- Nếu chỉ sửa một thứ duy nhất, chọn thứ gì và profile nào cho biết điều đó?
-- Throughput tăng thì p95 latency tăng hay giảm? Với SLO 200 ms ở S3 thì chọn batch nào?
-- Cold start gồm những phần nào?
+- Nếu chỉ sửa một thứ thì chọn gì, và profile nào cho biết: Sau khi tăng workers, data wait giảm từ 6.2 → 1.5 ms/step, cho thấy DataLoader không còn là nút thắt chính. Profile sau workers cho thấy ProfilerStep CUDA ≈ 8.4 ms trên khoảng 20.2 ms/step, GPU chỉ bận khoảng 42% thời gian; đồng thời Lượt 2 bỏ loss.item() giúp train tăng 935.6 → 1060 img/s (+13%). Vì vậy nếu chỉ được sửa một thứ ở giai đoạn đó, mình chọn loại bỏ điểm đồng bộ CPU–GPU trong vòng lặp train. Profile cho biết CPU vẫn dành một phần đáng kể thời gian ngoài CUDA và GPU chưa được cấp việc liên tục.
+- Throughput tăng thì p95 latency thế nào, và với SLO 200 ms thì chọn batch nào: Với batch32, train throughput tăng lên 1678.4 img/s, nhưng p95 inference là khoảng 5.82 ms, so với 4.33 ms ở baseline. Như vậy p95 có tăng, nhưng vẫn thấp hơn rất nhiều so với SLO 200 ms. Vì INFER_BATCH_SIZE được giữ nguyên ở 16, thay đổi BATCH_SIZE train từ 16 → 32 không làm tăng batch latency inference một cách trực tiếp. Do đó, nếu lựa chọn giữa batch train 16 và 32 trong phạm vi benchmark này, mình chọn batch32 vì throughput train tăng mạnh trong khi p95 vẫn cách rất xa SLO 200 ms.
+- Cold start gồm những phần nào: Cold start gồm thời gian dựng model → nạp trọng số → prepare_for_inference → iter(loader)/khởi động DataLoader worker → chạy xong batch inference đầu tiên. Với baseline, cold start là 0.184 s; với lượt batch32 là 0.296 s. Phần tăng khoảng 0.112 s phù hợp với chi phí khởi động thêm 3 worker, trong khi tổng thời gian vẫn chỉ khoảng 0.3 s.
