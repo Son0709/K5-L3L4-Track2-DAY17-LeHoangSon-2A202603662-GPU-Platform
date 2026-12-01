@@ -24,12 +24,12 @@ Mỗi lượt: một thay đổi, một tag, một commit. Số lấy từ `resu
 
 ---
 
-## Lượt 1 (tag: ___, commit: ___)
+## Lượt 1 (tag: workers, commit: e19f008 · kết quả: fcb9b49)
 
-- Nút thắt mình thấy:
-- Mình đổi gì:
-- Số trước → sau (train img/s, infer img/s, p95, agreement):
-- Vì sao (cơ chế):
+- Nút thắt mình thấy: Data loading / CPU chuẩn bị batch với NUM_WORKERS=0, khiến việc chuẩn bị batch diễn ra tuần tự và làm GPU phải chờ dữ liệu.
+- Mình đổi gì: Tăng NUM_WORKERS của DataLoader từ 0 → 3 để chuẩn bị batch kế tiếp song song với quá trình xử lý batch hiện tại.
+- Số trước → sau (train img/s, infer img/s, p95, agreement): train 667.0 → 935.6 img/s (1.40×, epoch 14.99 → 10.69 s); infer 1701.6 → 2034.4 img/s (1.20×); infer p95 4.33 → 5.93 ms (p50 4.09 → 4.50); cold 0.184 → 0.250 s; agreement 1.000 → 1.000; `NUM_WORKERS` 0 → 3, `pipeline_sha` 837e39bd…
+- Vì sao (cơ chế): Train: Worker chuẩn bị batch kế tiếp trong nền, giảm thời gian main process phải chờ DataLoader. So với baseline 859 img/s đáng tin cậy hơn, train tăng lên 935.6 img/s, tức khoảng 1.09×; mốc 667 img/s trước đó cho mức 1.40× nhưng baseline có dao động. Throughput đo cả vòng lặp, gồm thời gian lấy batch và .to(device), nên worker có thể chuẩn bị batch trước và giảm thời gian chờ giữa các lần infer_step, giúp throughput tăng 1.20×. P95 chỉ đo infer_step giữa hai lần sync, nên không phải do loader nằm trong khoảng đo. Khi infer_step chạy, 3 worker vẫn dùng CPU để chuẩn bị batch tiếp theo; với chỉ 4 vCPU, main process có thể cạnh tranh CPU time với worker, gây jitter và làm p95 tăng. Tuy nhiên chưa có đủ lần chạy cùng code để kết luận mức tăng 4.33 → 5.93 ms vượt dao động tự nhiên. Cold tăng 0.184 → 0.250 s vì benchmark đo iter(loader) và batch đầu tiên, cũng chính là lúc các worker được khởi động.
 
 ## Lượt 2 (tag: ___, commit: ___)
 
