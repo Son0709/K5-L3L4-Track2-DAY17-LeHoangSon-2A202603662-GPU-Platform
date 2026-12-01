@@ -10,8 +10,8 @@ import zlib
 
 
 def shard_key(parcel_id: str) -> str:
-    # Problem 2 was the depot prefix: depots are heavily skewed (HCM alone is ~35 % of
-    # parcels), so one worker got most of the load. The full id is unique and spreads evenly.
+    # Problem 2 was the depot prefix: depots are heavily skewed (HCM alone is 45 % of
+    # parcels, HN another 25 %), so one worker got most of the load. The full id is unique and spreads evenly.
     return parcel_id
 
 
