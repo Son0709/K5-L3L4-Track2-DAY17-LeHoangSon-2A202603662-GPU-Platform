@@ -1,0 +1,47 @@
+# Tầng preprocess-cpu: giải mã JPEG, resize và chuẩn hóa. Python thuần nên scale bằng nhiều pod nhỏ
+# (S2: hệ số Amdahl s ~ 0.195, nhiều process trong một pod chỉ đạt ~3.2x ở n = 8).
+# Replica khớp design.yaml: min 112 (4,000 rps), đỉnh 278 (10,000 rps); mỗi pod 60 rps (giả định).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logix-preprocess-cpu
+  labels: {app: logix-preprocess-cpu, tier: preprocess}
+spec:
+  replicas: 112
+  selector:
+    matchLabels: {app: logix-preprocess-cpu}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 10%, maxSurge: 10%}
+  template:
+    metadata:
+      labels: {app: logix-preprocess-cpu, tier: preprocess}
+    spec:
+      containers:
+        - name: worker
+          image: registry.example.com/logix-vn/preprocess:1.0   # minh họa
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: QUEUE_URL, value: "redis://logix-queue:6379/0"}
+            - {name: INFERENCE_URL, value: "http://logix-inference-gpu"}
+          resources:
+            requests: {cpu: "1", memory: 512Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: logix-preprocess-cpu
+spec:
+  selector: {app: logix-preprocess-cpu}
+  ports:
+    - {name: http, port: 80, targetPort: http}

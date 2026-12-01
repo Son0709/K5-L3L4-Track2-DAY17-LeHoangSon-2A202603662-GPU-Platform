@@ -1,0 +1,38 @@
+# Scale theo độ dài hàng đợi, không theo CPU. Bài học từ S2: policy CPU không bao giờ scale
+# (worker IO bận 100% chỉ dùng ~15% CPU, scale_changes = 0, p95 wait 222 s) còn policy theo hàng đợi
+# đạt p95 wait 1 s ở T_cold = 0.3 s (results/s2.json). Với cold start production giả định 40 s,
+# minReplicaCount được đặt cao (không scale từ 0) và pollingInterval ngắn.
+# Giá trị listLength lấy từ L = λW của design.yaml chia cho số replica đỉnh.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: logix-inference-gpu
+spec:
+  scaleTargetRef: {name: logix-inference-gpu}
+  minReplicaCount: 3
+  maxReplicaCount: 8
+  pollingInterval: 5
+  cooldownPeriod: 120              # giữ pod >= 1 chu kỳ cold start trước khi giảm
+  triggers:
+    - type: redis
+      metadata:
+        address: logix-queue:6379
+        listName: logix:inference
+        listLength: "40"           # L = 300 in-flight / 8 replica ~ 38, làm tròn 40 mỗi replica
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: logix-preprocess-cpu
+spec:
+  scaleTargetRef: {name: logix-preprocess-cpu}
+  minReplicaCount: 112
+  maxReplicaCount: 278
+  pollingInterval: 5
+  cooldownPeriod: 120
+  triggers:
+    - type: redis
+      metadata:
+        address: logix-queue:6379
+        listName: logix:preprocess
+        listLength: "2"            # L = 200 in-flight / 278 replica ~ 0.7; mỗi pod 1 core nên giữ hàng đợi ngắn

@@ -1,0 +1,70 @@
+# Tầng inference-gpu của LogiX-VN: ResNet-18 trên T4, mỗi pod giữ nguyên 1 GPU (sharing: dedicated).
+# Số replica khớp design.yaml: min 3 (tải trung bình 4,000 rps), đỉnh 8 (10,000 rps).
+# Image là giá trị minh họa, chưa có registry thật.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logix-inference-gpu
+  labels: {app: logix-inference-gpu, tier: inference}
+spec:
+  replicas: 3                      # replicas_min; KEDA (scaling.yaml) kéo lên tối đa 8
+  selector:
+    matchLabels: {app: logix-inference-gpu}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}   # không bao giờ giảm dưới số replica tối thiểu khi cập nhật
+  template:
+    metadata:
+      labels: {app: logix-inference-gpu, tier: inference}
+    spec:
+      nodeSelector:
+        accelerator: nvidia-t4
+      tolerations:
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      terminationGracePeriodSeconds: 30      # cho pod xả nốt batch đang chạy
+      containers:
+        - name: server
+          image: registry.example.com/logix-vn/resnet18-server:1.0   # minh họa
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: BATCH_MAX, value: "16"}            # batch 16 là điểm đo ở S1 (2,036 img/s)
+            - {name: BATCH_WINDOW_MS, value: "20"}      # cửa sổ gom batch; W thiết kế = 30 ms gồm ~5 ms tính
+            - {name: QUEUE_URL, value: "redis://logix-queue:6379/0"}
+          resources:
+            requests: {cpu: "2", memory: 6Gi}
+            limits: {cpu: "3", memory: 8Gi, nvidia.com/gpu: 1}   # GPU phải là số nguyên
+          # Khởi động: nạp trọng số, khởi tạo CUDA, chạy một batch khởi động. Cold start giả định 40 s.
+          startupProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 2
+            failureThreshold: 45                         # tối đa 90 s trước khi coi là hỏng
+          # Sẵn sàng chỉ khi mô hình đã nạp xong và batch khởi động đã chạy; không nhận request trước đó.
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 5
+            failureThreshold: 2
+          # Sống: tiến trình còn phản hồi (khác với ready, để tránh restart khi chỉ đang quá tải).
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: logix-inference-gpu
+spec:
+  selector: {app: logix-inference-gpu}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+# Giữ tối thiểu 2 pod GPU khi bảo trì node (thiết kế yêu cầu >= 2 để chịu lỗi).
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: logix-inference-gpu
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: {app: logix-inference-gpu}

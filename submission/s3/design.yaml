@@ -1,0 +1,55 @@
+# Section 3 · machine-readable half of your design. The checker recomputes every number here.
+# Your DESIGN file (Markdown, PDF, slides, a drawn diagram — your choice) explains WHY.
+app:
+  name: "LogiX-VN Package Sorting"            # e.g. "Invoice OCR for 300 shops"
+  one_line: "Nhận ảnh kiện hàng từ camera, tiền xử lý và phân loại bằng ResNet-18 để trả nhãn cho băng chuyền."        # who uses it, for what
+load:
+  peak_rps: 10000       # 2000 tram tuong duong x 2 kien/s x 2.5 (gia dinh cua ban: 20 tram hien tai, thiet ke cho 100x)
+  peak_to_avg: 2.5
+  slo_p95_ms: 200
+  assumption_why: "20 trạm hiện tại × 2 kiện/s × 2.5 peak → 100 rps; thiết kế 100× → 10,000 rps; SLO p95 200 ms để đủ thời gian cho preprocessing + batching + inference"    # TODO: ban tu viet, vi sao tin vao 2 kien/s/tram, he so 2.5 va SLO 200 ms
+tiers:
+  - name: preprocess-cpu
+    kind: Deployment
+    bound: cpu
+    load_share: 1.0
+    per_replica_rps: 60      # gia dinh: ~16-17 ms/anh/core (khong phai so do)
+    target_util: 0.60
+    replicas_peak: 278       # ceil(10000 / (60 * 0.60)) = ceil(277.8)
+    replicas_min: 112        # ceil(4000 / (60 * 0.60)) o tai trung binh 4,000 rps
+    latency_s: 0.020
+    in_flight: 200           # 10000 * 0.020
+    cold_start_s: 40
+    scale_signal: queue_depth
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: inference-gpu
+    kind: Deployment
+    bound: gpu
+    load_share: 1.0
+    per_replica_rps: 2036.2730854468396   # do o S1 (T4, batch 16); chi dat duoc khi gom batch
+    target_util: 0.70
+    replicas_peak: 8         # ceil(10000 / (2036.27 * 0.70)) = ceil(7.02)
+    replicas_min: 3          # ceil(4000 / (2036.27 * 0.70)) = 3, va >= 2 de chiu loi
+    latency_s: 0.030         # gia dinh: gom batch ~vai chuc ms + 5 ms tinh
+    in_flight: 300           # 10000 * 0.030
+    cold_start_s: 40
+    scale_signal: queue_depth
+    gpu: {type: T4, per_replica: 1, sharing: dedicated}
+evidence:             # copy from YOUR results files; the checker compares
+  from_s1: {X_gpu_img_s: 2036.2730854468396, T_cold_s: 0.29555397599961}   # results/s1.json (Tesla T4, batch32 tag, infer path)
+  from_s2: {queue_policy_p95_wait_s: 1.0, cpu_policy_p95_wait_s: 222.0}   # results/s2.json, seed 1325, T_cold 0.3 s
+cost:
+  gpu_hour_usd: 0.526             # AWS g4dn.xlarge (1x T4), us-east-1, On-Demand. TODO: ghi nguon va ngay tra gia
+  gpu_hours_per_day_min: 72       # 3 GPU x 24 h
+  gpu_hours_per_day_peak: 192     # 8 GPU x 24 h
+  usd_per_1k_requests: 0.000117   # CHI GPU o dinh: 8 x 0.526 $/h / 36,000 (nghin req/h = 10,000 rps x 3.6). TODO: cong chi phi tang CPU
+failure_modes:        # at least 3, specific to YOUR app
+  - what: "Ảnh kiện hàng bất thường do camera bị mờ, thiếu sáng, lệch góc hoặc kiện có hình dạng khác dữ liệu huấn luyện"
+    detect: "Theo dõi confidence score, tỷ lệ prediction dưới ngưỡng và tỷ lệ low-confidence theo từng camera/trạm"
+    respond: "Đưa kiện sang nhánh kiểm tra thủ công hoặc yêu cầu chụp lại; nếu một camera có tỷ lệ low-confidence tăng đột biến thì cảnh báo và kiểm tra camera"
+  - what: "Lưu lượng peak tăng nhanh làm queue vượt lượng request có thể hấp thụ trong thời gian cold start 40 s"
+    detect: "Theo dõi queue_depth, tốc độ tăng queue và p95 end-to-end latency; cảnh báo khi queue tăng nhanh hoặc p95 vượt SLO 200 ms"
+    respond: "Scale GPU/CPU theo queue_depth, giữ sẵn replicas_min thay vì scale từ zero; nếu queue tiếp tục tăng thì ưu tiên xử lý request đang chờ và áp dụng backpressure"
+  - what: "Tầng CPU tiền xử lý bão hòa trước khi GPU inference đạt target utilization do decode/resize ảnh camera tốn CPU"
+    detect: "Theo dõi CPU utilization, CPU queue_depth và GPU utilization đồng thời; xác định CPU queue tăng trong khi GPU vẫn dưới target_util"
+    respond: "Scale thêm preprocess-cpu replicas; tối ưu decode/resize hoặc giảm kích thước ảnh trước khi tăng GPU replicas"
