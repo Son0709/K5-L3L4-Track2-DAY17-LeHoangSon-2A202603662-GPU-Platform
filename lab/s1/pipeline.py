@@ -25,7 +25,7 @@ from PIL import Image
 from lab.common import DATA
 
 IMAGE_SIZE = 64          # the camera crop size used at the sorting station
-BATCH_SIZE = 16
+BATCH_SIZE = 32          # train batch only; INFER_BATCH stays 16 so serving latency is unchanged
 INFER_BATCH = 16
 NUM_WORKERS = 3          # Kaggle has 4 vCPU: leave one for the main process that drives the GPU
 MEAN, STD = (0.491, 0.482, 0.447), (0.247, 0.243, 0.262)
