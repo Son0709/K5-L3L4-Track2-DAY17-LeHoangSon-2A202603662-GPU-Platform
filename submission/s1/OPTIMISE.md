@@ -40,14 +40,14 @@ Mỗi lượt: một thay đổi, một tag, một commit. Số lấy từ `resu
 
 ## Lượt 3 (tag: ___, commit: ___)
 
-- Nút thắt mình thấy:
-- Mình đổi gì:
-- Số trước → sau:
-- Vì sao:
+- Nút thắt mình thấy: Sau Lượt 1 và Lượt 2, data wait đã giảm từ 6.2 → 1.5 ms/step, còn việc bỏ loss.item() giúp train tăng 935.6 → 1060 img/s (+13%). Vì vậy data loading và điểm đồng bộ đã được cải thiện đáng kể. Profile cho thấy nhiều thời gian CUDA nằm ở convolution_backward (~45%) và cudnn_convolution (~29%), nhưng đây là profile của baseline trước Lượt 1 và Lượt 2, không phải profile của code hiện tại. Kết hợp profile đó với các số đo sau khi sửa, mình chọn kiểm tra tiếp khả năng tận dụng Tensor Core trên T4 bằng FP16.
+- Mình đổi gì: Bật mixed precision FP16 (AMP) cho training: dùng autocast cho forward/loss và GradScaler cho backward/optimizer step. Không đổi batch size, NUM_WORKERS hay cơ chế nosync; chỉ thay đổi precision của training. Không dùng BF16, vì T4 không có Tensor Core BF16 nên không phải lựa chọn phù hợp cho mục tiêu này.
+- Số trước → sau: Hiện tại train là 1060 img/s. Mình kỳ vọng AMP/FP16 tăng throughput khoảng 10–25%, từ 1060 → 1,166–1,325 img/s. Theo thang đo trực tiếp của bench, sau Lượt 2 thời gian khoảng 9.44 / 625 ≈ 15.1 ms/step; mức tăng 10–25% tương ứng giảm khoảng 1.4–3.0 ms/step. Mình hạ kỳ vọng so với 20–40% ban đầu vì GradScaler.step(opt) phải kiểm tra gradient có inf/NaN; quá trình này có thể tạo thêm synchronization và đưa một phần overhead CPU–GPU mà Lượt 2 vừa loại bỏ trở lại. Ngoài ra batch 16 và ảnh 64×64 tạo nhiều kernel ngắn, nên không phải toàn bộ thời gian step đều được hưởng lợi từ Tensor Core.
+- Vì sao: FP16 có thể giúp các convolution phù hợp chạy nhanh hơn trên Tensor Core, đặc biệt phần convolution_backward và cudnn_convolution từng chiếm tỷ trọng lớn trong CUDA time. Tuy nhiên, lợi ích thực tế phụ thuộc vào việc các kernel có đủ lớn để Tensor Core phát huy hay không. Hơn nữa, GradScaler cần kiểm tra overflow/inf-NaN trước optimizer step, nên có khả năng tạo lại một điểm CPU phải chờ GPU. Vì vậy mình không giả định AMP sẽ chuyển toàn bộ lợi ích compute thành throughput; mức 10–25% là kỳ vọng có tính đến cả phần compute được tăng tốc và overhead đồng bộ mới.
 
 ## Thay đổi KHÔNG giúp ích (bắt buộc có ít nhất một) (tag: ___, commit: ___)
 
-- Mình kỳ vọng gì:
+- Mình kỳ vọng gì: 
 - Số trước → sau:
 - Vì sao không giúp (nút thắt thực sự nằm ở đâu):
 
